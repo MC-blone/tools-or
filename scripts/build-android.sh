@@ -56,6 +56,7 @@ cmake_android() { # source build [extra cmake args...]
     -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM="android-$API" \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DCMAKE_SHARED_LINKER_FLAGS="$PAGE" \
     -DCMAKE_MODULE_LINKER_FLAGS="$PAGE" \
     -DCMAKE_EXE_LINKER_FLAGS="$PAGE" \
