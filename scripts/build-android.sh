@@ -109,9 +109,11 @@ cmake --build "$BLD/codec2" --target codec2 -j "$JOBS"
 cp -L "$BLD/codec2/src/libcodec2.so" "$OUT/libcodec2.so"
 
 log "Building fdk-aac (libfdk-aac.so)"
-# The NDK's c++_static STL still emits "-lc++" (the shared library) in some
-# CMake versions.  Link libc++_static and libc++abi explicitly so the plugin
-# does not need libc++_shared.so on the phone.
+# fdk-aac's CMake forces LINKER_LANGUAGE C.  That makes CMake use its own
+# implicit C++ libraries (-lc++, the shared one) instead of the value below.
+# Use the normal C++ linker, then link libc++_static + libc++abi explicitly so
+# the library does not need libc++_shared.so on the phone.
+sed -i 's/  LINKER_LANGUAGE C)/  LINKER_LANGUAGE CXX)/' "$SRC/fdk-aac/CMakeLists.txt"
 cmake_android "$SRC/fdk-aac" "$BLD/fdk-aac" \
   -DANDROID_STL=c++_static -DBUILD_SHARED_LIBS=ON -DBUILD_PROGRAMS=OFF \
   "-DCMAKE_CXX_STANDARD_LIBRARIES=-Wl,-Bstatic -lc++_static -lc++abi -Wl,-Bdynamic -lm -ldl -latomic"
