@@ -139,6 +139,9 @@ cd "$ROOT"
 log "Building FFmpeg 7.1.2 with AVS+ (CAVS) support"
 cd "$SRC/ffmpeg"
 patch -p2 --batch < "$ROOT/patches/ffmpeg-cavs-dra.patch"
+# The AVS+ source has one global function without a prototype; make it
+# file-local so FFmpeg's -Werror=missing-prototypes accepts it.
+sed -i 's/void init_crop_table()/static void init_crop_table(void)/' libavcodec/libcavs.c
 mkdir -p "$BLD/ffmpeg"
 cd "$BLD/ffmpeg"
 "$SRC/ffmpeg/configure" \
