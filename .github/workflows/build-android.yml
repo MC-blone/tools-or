@@ -1,0 +1,54 @@
+name: Build Android arm64 codecs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build cmake zip unzip xz-utils patch
+
+      - name: Install Android NDK r27c
+        run: |
+          curl -fsSL --retry 5 --retry-delay 3 -o ndk.zip \
+            https://dl.google.com/android/repository/android-ndk-r27c-linux.zip
+          unzip -q ndk.zip
+          echo "ANDROID_NDK_HOME=$PWD/android-ndk-r27c" >> "$GITHUB_ENV"
+
+      - name: Build all codecs and plug-ins
+        run: bash scripts/build-android.sh
+
+      - name: Show built files
+        run: ls -lh out
+
+      - name: Upload the codecs archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: tools-or-android-arm64
+          path: out/tools-or-android-arm64.zip
+          if-no-files-found: error
+
+      - name: Publish a release with the archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="android-arm64-${{ github.run_number }}"
+          gh release create "$tag" out/tools-or-android-arm64.zip \
+            --repo "${{ github.repository }}" \
+            --title "Android arm64 build ${{ github.run_number }}" \
+            --notes "Automated Android arm64-v8a build of the OnAir SDR optional codec libraries and voice plug-ins. See README.txt inside the zip." \
+            --latest
